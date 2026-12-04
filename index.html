@@ -13,15 +13,13 @@
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="manifest" href="manifest.json">
 <style>
-  /* 아이폰 상단 상태바(시간·배터리) 영역만큼 앱을 아래로 내리고, 그 자리는 헤더 색으로 채움 */
   html, body { margin: 0; height: 100%; background: #141414; }
   iframe { position: fixed; left: 0; right: 0; bottom: 0; top: env(safe-area-inset-top, 0px); width: 100%; height: calc(100% - env(safe-area-inset-top, 0px)); border: 0; background: #f6f5f2; }
   .fallback { position: fixed; bottom: 12px; left: 0; right: 0; text-align: center; font: 13px sans-serif; color: #888; z-index: -1; }
 </style>
 </head>
 <body>
-<!-- 아래 주소를 호락호락 웹 앱 주소(/exec로 끝나는 주소)로 바꿔 주세요 -->
-<iframe id="app" src="웹앱_주소_붙여넣기" allow="clipboard-write" title="호락호락 합주 매칭"></iframe>
+<iframe id="app" src="https://script.google.com/macros/s/AKfycbzxmhsGJiy6TkTDn25g1UNCPP0HNO4KFMp-7FaxeHjLxaPVR5anzdRaIdyQAJKTpxa-QA/exec" allow="clipboard-write" title="호락호락 합주 매칭"></iframe>
 <p class="fallback">화면이 보이지 않으면 <a id="direct" href="#">여기</a>를 눌러 주세요.</p>
 <script>
   document.getElementById('direct').href = document.getElementById('app').src;
