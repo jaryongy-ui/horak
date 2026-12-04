@@ -15,11 +15,13 @@
 <link rel="preconnect" href="https://script.google.com">
 <link rel="preconnect" href="https://script.googleusercontent.com">
 <style>
-  html, body { margin: 0; height: 100%; background: #141414; overflow: hidden; }
-  iframe { position: fixed; left: 0; right: 0; bottom: 0; top: calc(env(safe-area-inset-top, 0px) + 12px); width: 100%; height: calc(100% - 12px); border: 0; background: transparent; opacity: 0; transition: opacity .35s ease; }
+  html, body { margin: 0; height: 100%; background: #f7f5f0; overflow: hidden; }
+  /* 홈 화면 앱에서만: 상단 시간·배터리 줄 아래로 앱을 내림. 메인 화면(검은 헤더)일 때는 조금 더 여유를 두고 그 자리를 헤더 색으로 채움 */
+  html.standalone, html.standalone body { background: #141414; }
+  iframe { position: fixed; left: 0; right: 0; bottom: 0; top: calc(env(safe-area-inset-top, 0px) + var(--gap, 0px)); width: 100%; height: calc(100% - var(--gap, 0px)); border: 0; background: transparent; opacity: 0; transition: opacity .35s ease; }
   iframe.on { opacity: 1; }
   /* 앱이 서서히 나타나는 동안 뒤의 검은 바탕이 비치지 않도록 크림색 받침 */
-  #under { position: fixed; left: 0; right: 0; bottom: 0; top: calc(env(safe-area-inset-top, 0px) + 12px); background: #f7f5f0; }
+  #under { position: fixed; left: 0; right: 0; bottom: 0; top: calc(env(safe-area-inset-top, 0px) + var(--gap, 0px)); background: #f7f5f0; }
   #splash { position: fixed; inset: 0; z-index: 2; background: #f7f5f0; transition: background-color .35s ease; pointer-events: none; }
   #splash.clear { background-color: rgba(247, 245, 240, 0); }
   #logo { position: absolute; left: 50%; top: 42%; width: 260px; height: 166px; margin: -83px 0 0 -130px; transform-origin: 50% 50%; }
@@ -45,6 +47,12 @@
 <script>
   var app = document.getElementById('app'), splash = document.getElementById('splash'), logo = document.getElementById('logo');
   // 앱 화면 높이를 화면 맨 아래까지 정확히 맞춤(홈 화면 앱은 화면 전체 높이 기준)
+  if (navigator.standalone) document.documentElement.classList.add('standalone');
+  // 앱이 로그인 화면이면 여유 공간 없이, 메인 화면(검은 헤더)이면 12px 여유
+  function setGap(dark) {
+    document.documentElement.style.setProperty('--gap', (navigator.standalone && dark) ? '12px' : '0px');
+    fitHeight();
+  }
   function fitHeight() {
     var top = app.getBoundingClientRect().top;
     var full = (navigator.standalone && screen.height) ? Math.max(screen.height, screen.width) : window.innerHeight;
@@ -66,6 +74,7 @@
     if (!/\.googleusercontent\.com$/.test(host)) return;
     var d = e.data || {}, key = 'shell_' + String(d.app || '');
     try {
+      if (d.band === 'top') setGap(!!d.dark);
       if (d.band === 'hello') e.source.postMessage({ band: 'auth', auth: JSON.parse(localStorage.getItem(key) || 'null') }, e.origin);
       if (d.band === 'save') { if (d.auth) localStorage.setItem(key, JSON.stringify(d.auth)); else localStorage.removeItem(key); }
     } catch (x) {}
